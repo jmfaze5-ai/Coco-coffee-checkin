@@ -234,7 +234,7 @@
 </div>
 
 <script>
-  const WEBHOOK_URL = "WEBHOOK_URL_PLACEHOLDER"; // swap for your Visit + Customer Sync production webhook
+  const WEBHOOK_URL = "https://n8n.srv1276802.hstgr.cloud/webhook/visit"; // swap for your Visit + Customer Sync production webhook
 
   const phoneInput = document.getElementById('phone');
   const nameInput = document.getElementById('name');
