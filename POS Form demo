@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Coco Coffee — Check In</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --espresso: #1a0f0a;
+    --espresso-2: #241610;
+    --gold: #c9973a;
+    --gold-soft: #e3bd6f;
+    --cream: #f4ede1;
+    --bronze: #a56b3a;
+    --silver: #b9c0c6;
+    --gold-tier: #d4af37;
+    --error: #c9573a;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;height:100%;}
+  body{
+    background: radial-gradient(circle at 50% 0%, var(--espresso-2), var(--espresso) 70%);
+    font-family:'DM Sans', sans-serif;
+    color:var(--cream);
+    min-height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:24px;
+  }
+  .terminal{
+    width:100%;
+    max-width:420px;
+    background:linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0));
+    border:1px solid rgba(201,151,58,0.25);
+    border-radius:20px;
+    padding:36px 28px 30px;
+    position:relative;
+    box-shadow: 0 30px 60px -20px rgba(0,0,0,0.6);
+  }
+  .eyebrow{
+    text-transform:uppercase;
+    letter-spacing:0.18em;
+    font-size:11px;
+    color:var(--gold-soft);
+    text-align:center;
+    margin-bottom:10px;
+    font-weight:500;
+  }
+  h1{
+    font-family:'Playfair Display', serif;
+    font-size:30px;
+    text-align:center;
+    margin:0 0 6px;
+    color:var(--cream);
+  }
+  .sub{
+    text-align:center;
+    font-size:14px;
+    color:rgba(244,237,225,0.6);
+    margin:0 0 28px;
+    line-height:1.5;
+  }
+  label{
+    display:block;
+    font-size:12px;
+    letter-spacing:0.04em;
+    color:rgba(244,237,225,0.55);
+    margin-bottom:6px;
+    margin-top:16px;
+  }
+  input[type="tel"], input[type="text"]{
+    width:100%;
+    background:rgba(0,0,0,0.25);
+    border:1px solid rgba(201,151,58,0.3);
+    border-radius:12px;
+    padding:16px 14px;
+    font-size:17px;
+    color:var(--cream);
+    font-family:'DM Sans', sans-serif;
+    outline:none;
+    transition:border-color 0.2s;
+  }
+  input::placeholder{ color:rgba(244,237,225,0.3); }
+  input:focus{ border-color:var(--gold); }
+
+  .toggle-new{
+    background:none;
+    border:none;
+    color:var(--gold-soft);
+    font-size:13px;
+    text-decoration:underline;
+    text-underline-offset:3px;
+    cursor:pointer;
+    margin-top:16px;
+    padding:0;
+    font-family:'DM Sans', sans-serif;
+  }
+  .new-fields{
+    max-height:0;
+    overflow:hidden;
+    transition:max-height 0.35s ease;
+  }
+  .new-fields.open{ max-height:220px; }
+  .optin-row{
+    display:flex;
+    align-items:flex-start;
+    gap:10px;
+    margin-top:16px;
+    font-size:13px;
+    color:rgba(244,237,225,0.7);
+    line-height:1.4;
+  }
+  .optin-row input{ width:auto; margin-top:2px; accent-color:var(--gold); }
+
+  button.checkin{
+    width:100%;
+    margin-top:26px;
+    background:linear-gradient(180deg, var(--gold-soft), var(--gold));
+    color:var(--espresso);
+    border:none;
+    border-radius:12px;
+    padding:17px;
+    font-size:16px;
+    font-weight:700;
+    letter-spacing:0.02em;
+    cursor:pointer;
+    transition:transform 0.15s, opacity 0.15s;
+    font-family:'DM Sans', sans-serif;
+  }
+  button.checkin:active{ transform:scale(0.98); }
+  button.checkin:disabled{ opacity:0.6; cursor:default; }
+
+  .state-msg{
+    text-align:center;
+    font-size:13px;
+    color:var(--error);
+    margin-top:14px;
+    min-height:16px;
+  }
+
+  /* Success receipt */
+  .receipt{
+    display:none;
+    text-align:center;
+    animation: fadeUp 0.5s ease;
+  }
+  .receipt.show{ display:block; }
+  .terminal.success .form-view{ display:none; }
+  .cup{
+    width:64px; height:64px;
+    margin:0 auto 18px;
+    border-radius:50%;
+    background:radial-gradient(circle at 35% 30%, var(--gold-soft), var(--gold) 70%);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:28px;
+  }
+  .receipt h2{
+    font-family:'Playfair Display', serif;
+    font-size:24px;
+    margin:0 0 4px;
+  }
+  .receipt .visit-line{
+    color:rgba(244,237,225,0.55);
+    font-size:13px;
+    margin-bottom:22px;
+  }
+  .tier-badge{
+    display:inline-block;
+    padding:6px 16px;
+    border-radius:999px;
+    font-size:12px;
+    letter-spacing:0.08em;
+    text-transform:uppercase;
+    font-weight:700;
+    margin-bottom:6px;
+  }
+  .tier-bronze{ background:rgba(165,107,58,0.18); color:var(--bronze); border:1px solid rgba(165,107,58,0.4); }
+  .tier-silver{ background:rgba(185,192,198,0.15); color:var(--silver); border:1px solid rgba(185,192,198,0.4); }
+  .tier-gold{ background:rgba(212,175,55,0.15); color:var(--gold-tier); border:1px solid rgba(212,175,55,0.45); }
+
+  .reset-link{
+    background:none; border:none; color:rgba(244,237,225,0.4);
+    font-size:12px; margin-top:24px; cursor:pointer; text-decoration:underline;
+    font-family:'DM Sans', sans-serif;
+  }
+
+  @keyframes fadeUp{
+    from{ opacity:0; transform:translateY(8px); }
+    to{ opacity:1; transform:translateY(0); }
+  }
+</style>
+</head>
+<body>
+
+<div class="terminal" id="terminal">
+
+  <div class="form-view">
+    <div class="eyebrow">Coco Coffee · POS Check-In</div>
+    <h1>Tap In</h1>
+    <p class="sub">Enter your number to log today's visit and update your rewards.</p>
+
+    <label for="phone">Phone number</label>
+    <input type="tel" id="phone" placeholder="(555) 123-4567" inputmode="tel" autocomplete="tel">
+
+    <button type="button" class="toggle-new" id="toggleNew">First time here? Tap to add your name</button>
+
+    <div class="new-fields" id="newFields">
+      <label for="name">Name</label>
+      <input type="text" id="name" placeholder="Your name">
+      <div class="optin-row">
+        <input type="checkbox" id="optIn">
+        <label for="optIn" style="margin:0;">I'd like SMS updates on rewards and offers</label>
+      </div>
+    </div>
+
+    <button type="button" class="checkin" id="checkinBtn">Check In</button>
+    <div class="state-msg" id="stateMsg"></div>
+  </div>
+
+  <div class="receipt" id="receipt">
+    <div class="cup">☕</div>
+    <h2 id="receiptGreeting">You're checked in</h2>
+    <div class="visit-line" id="receiptVisitLine">Visit logged</div>
+    <div id="tierBadgeWrap"></div>
+    <br>
+    <button class="reset-link" id="resetBtn">Check in another customer</button>
+  </div>
+
+</div>
+
+<script>
+  const WEBHOOK_URL = "WEBHOOK_URL_PLACEHOLDER"; // swap for your Visit + Customer Sync production webhook
+
+  const phoneInput = document.getElementById('phone');
+  const nameInput = document.getElementById('name');
+  const optInInput = document.getElementById('optIn');
+  const toggleNewBtn = document.getElementById('toggleNew');
+  const newFields = document.getElementById('newFields');
+  const checkinBtn = document.getElementById('checkinBtn');
+  const stateMsg = document.getElementById('stateMsg');
+  const terminal = document.getElementById('terminal');
+  const receipt = document.getElementById('receipt');
+  const receiptGreeting = document.getElementById('receiptGreeting');
+  const receiptVisitLine = document.getElementById('receiptVisitLine');
+  const tierBadgeWrap = document.getElementById('tierBadgeWrap');
+  const resetBtn = document.getElementById('resetBtn');
+
+  toggleNewBtn.addEventListener('click', () => {
+    const open = newFields.classList.toggle('open');
+    toggleNewBtn.textContent = open ? 'Not your first time? Tap to hide' : "First time here? Tap to add your name";
+  });
+
+  function tierClass(tier){
+    if(!tier) return null;
+    const t = String(tier).toLowerCase();
+    if(t.includes('gold')) return 'tier-gold';
+    if(t.includes('silver')) return 'tier-silver';
+    if(t.includes('bronze')) return 'tier-bronze';
+    return null;
+  }
+
+  checkinBtn.addEventListener('click', async () => {
+    const phone = phoneInput.value.trim();
+    stateMsg.textContent = '';
+
+    if(!phone){
+      stateMsg.textContent = 'Enter a phone number to check in.';
+      return;
+    }
+
+    const digits = phone.replace(/\D/g, '');
+    const now = new Date();
+
+    const payload = {
+      pos_customer_id: "POS-" + digits,
+      phone: digits,
+      name: nameInput.value.trim() || undefined,
+      opt_in: newFields.classList.contains('open') ? optInInput.checked : undefined,
+      visit_source: "pos_kiosk",
+      visit_date: now.toISOString().split('T')[0],
+      visit_timestamp: now.toISOString()
+    };
+
+    checkinBtn.disabled = true;
+    checkinBtn.textContent = 'Checking in...';
+
+    try{
+      const res = await fetch(WEBHOOK_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+
+      if(!res.ok) throw new Error('Bad response');
+
+      let data = {};
+      try{ data = await res.json(); }catch(e){ data = {}; }
+
+      const displayName = nameInput.value.trim() || data.name || data.customer_name || '';
+      receiptGreeting.textContent = displayName ? `Welcome back, ${displayName}!` : "You're checked in";
+
+      const visits = data.total_visits;
+      receiptVisitLine.textContent = visits ? `Visit #${visits} logged` : 'Visit logged';
+
+      const cls = tierClass(data.loyalty_status);
+      tierBadgeWrap.innerHTML = cls
+        ? `<span class="tier-badge ${cls}">${data.loyalty_status}</span>`
+        : '';
+
+      terminal.classList.add('success');
+      receipt.classList.add('show');
+
+    }catch(err){
+      stateMsg.textContent = 'Something went wrong — try again.';
+      checkinBtn.disabled = false;
+      checkinBtn.textContent = 'Check In';
+    }
+  });
+
+  resetBtn.addEventListener('click', () => {
+    terminal.classList.remove('success');
+    receipt.classList.remove('show');
+    phoneInput.value = '';
+    nameInput.value = '';
+    optInInput.checked = false;
+    newFields.classList.remove('open');
+    toggleNewBtn.textContent = "First time here? Tap to add your name";
+    checkinBtn.disabled = false;
+    checkinBtn.textContent = 'Check In';
+    stateMsg.textContent = '';
+    phoneInput.focus();
+  });
+</script>
+
+</body>
+</html>
